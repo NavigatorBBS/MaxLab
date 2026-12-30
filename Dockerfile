@@ -11,6 +11,9 @@ ENV DEBIAN_FRONTEND=noninteractive
 ENV CONDA_ENV=maxlab
 ENV JUPYTER_PORT=8888
 ENV JUPYTER_NOTEBOOK_DIR=/home/maxlab/workspace
+ENV JAVA_HOME=/opt/conda/envs/${CONDA_ENV}/lib/jvm
+# Keep Spark workers on the kernel's Python rather than the base one
+ENV PYSPARK_PYTHON=/opt/conda/envs/${CONDA_ENV}/bin/python
 
 # Create non-root user
 RUN useradd -m -s /bin/bash maxlab && \
@@ -19,7 +22,7 @@ RUN useradd -m -s /bin/bash maxlab && \
 
 # Install git and GitHub CLI (system-wide)
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends git curl ca-certificates && \
+    apt-get install -y --no-install-recommends git curl ca-certificates procps && \
     mkdir -p -m 755 /etc/apt/keyrings && \
     curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o /etc/apt/keyrings/githubcli-archive-keyring.gpg && \
     chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg && \
@@ -42,7 +45,7 @@ RUN conda config --add channels conda-forge && \
 # Install packages in the maxlab environment
 RUN conda run -n ${CONDA_ENV} conda install -y \
     jupyterlab \
-    pandas \
+    "pandas<3" \
     numpy \
     scipy \
     matplotlib \
@@ -51,6 +54,9 @@ RUN conda run -n ${CONDA_ENV} conda install -y \
     duckdb \
     ipykernel \
     python-dotenv \
+    openjdk=17 \
+    pyspark=4 \
+    pyarrow \
     && conda clean -afy
 
 # Preinstall JupyterLab extensions (PyPI search in the Extension Manager no longer works,

@@ -7,6 +7,7 @@
 
 **Features:**
 - 📓 **Pre-configured JupyterLab** - Ready-to-use data science environment with pandas, numpy, matplotlib, and more
+- ⚡ **PySpark** - Local-mode Spark with OpenJDK 17 and PyArrow in the `Python (maxlab)` kernel
 - 🐳 **Docker-based** - Consistent environment across all platforms
 - 🎨 **Custom MaxLab Themes** - Includes NavigatorBBS-inspired light and dark JupyterLab themes plus MaxLab sidebar branding
 - 🔧 **Git & GitHub CLI** - `git` and `gh` preinstalled system-wide for version control from container terminals
@@ -187,6 +188,20 @@ git push origin v1.0.0
 Configure these secrets in your GitHub repository:
 - `DOCKERHUB_USERNAME`
 - `DOCKERHUB_TOKEN`
+
+---
+
+## ⚡ PySpark
+
+Spark runs in local mode inside the container, using the `Python (maxlab)` kernel. `JAVA_HOME` is already set.
+pandas is pinned below 3 because PySpark 4 does not fully support pandas 3.
+
+```python
+from pyspark.sql import SparkSession
+
+spark = SparkSession.builder.master("local[*]").appName("maxlab").getOrCreate()
+spark.range(5).toPandas()
+```
 
 ---
 
